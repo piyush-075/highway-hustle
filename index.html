@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101a20">
+<title>HIGHWAY HUSTLE | Indian Road Trip</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101a20;color:white;font-family:Arial,sans-serif}
+button{font:inherit;cursor:pointer}
+.screen{min-height:100vh;display:flex;flex-direction:column}
+header{padding:20px 22px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:900;letter-spacing:2px}
+.logo span{color:#e5a34b}
+.status{font-size:11px;color:#b6c4c8;letter-spacing:1px}
+.hero{position:relative;min-height:65vh;display:flex;align-items:end;padding:28px;overflow:hidden;background:linear-gradient(0deg,#101a20 0%,transparent 80%),url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1400') center/cover}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#101a2070,transparent)}
+.hero-content{position:relative;z-index:1;max-width:520px}
+.tag{color:#e5a34b;font-size:11px;letter-spacing:3px;font-weight:bold}
+h1{font-size:clamp(42px,10vw,76px);line-height:.95;margin:15px 0;font-weight:900}
+.hero p{color:#d4dedf;line-height:1.6;font-size:14px}
+.primary{background:#e5a34b;color:#172027;border:0;border-radius:8px;padding:16px 25px;font-weight:900;letter-spacing:1px;margin-top:15px}
+.secondary{background:#26353b;color:white;border:1px solid #536269;border-radius:8px;padding:14px 20px}
+.section{padding:24px 22px}
+.section-title{font-size:12px;letter-spacing:2px;color:#e5a34b;font-weight:bold;margin-bottom:16px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:#1c2a30;border:1px solid #34444a;border-radius:10px;padding:18px}
+.card strong{display:block;font-size:15px;margin-bottom:8px}
+.card small{color:#9aadb0;line-height:1.5}
+footer{text-align:center;color:#718187;font-size:11px;padding:24px}
+@media(min-width:700px){.cards{grid-template-columns:repeat(4,1fr)}.hero{padding:55px}}
+</style>
+</head>
+<body>
+<div class="screen">
+<header>
+<div class="logo">HIGHWAY <span>HUSTLE</span></div>
+<div class="status">INDIAN ROAD TRIP</div>
+</header>
+
+<main>
+<section class="hero">
+<div class="hero-content">
+<div class="tag">YOUR JOURNEY BEGINS HERE</div>
+<h1>FIND YOUR<br>OWN ROAD.</h1>
+<p>Mountains, mysterious roads, unexpected friends and unforgettable journeys. Your next adventure is waiting.</p>
+<button class="primary" onclick="startJourney()">START JOURNEY →</button>
+</div>
+</section>
+
+<section class="section">
+<div class="section-title">EXPLORE YOUR ADVENTURE</div>
+<div class="cards">
+<div class="card"><strong>🚙 Your Vehicle</strong><small>Bullet, Thar or Supercar.</small></div>
+<div class="card"><strong>🏔️ Open Roads</strong><small>Explore beautiful mountain routes.</small></div>
+<div class="card"><strong>☕ Roadside Stops</strong><small>Chai, food and unexpected encounters.</small></div>
+<div class="card"><strong>🌙 Mystery Routes</strong><small>Discover unusual events after dark.</small></div>
+</div>
+</section>
+</main>
+<footer>HIGHWAY HUSTLE · EVERY ROAD HAS A STORY</footer>
+</div>
+<script>
+function startJourney(){
+ alert("Your HIGHWAY HUSTLE adventure is coming soon!");
+}
+</script>
+</body>
+</html>
