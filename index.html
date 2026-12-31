@@ -9,8 +9,9 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101a20;color:white;font-family:Arial,sans-serif}
-button{font:inherit;cursor:pointer;touch-action:none}
+html,body{margin:0;width:100%;min-height:100%;background:#101a20;color:#fff;font-family:Arial,sans-serif}
+body{overflow-x:hidden}
+button{font:inherit;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
 .screen{min-height:100vh;display:flex;flex-direction:column}
 header{padding:20px 22px;display:flex;justify-content:space-between;align-items:center}
 .logo{font-size:22px;font-weight:900;letter-spacing:2px}
@@ -23,7 +24,6 @@ header{padding:20px 22px;display:flex;justify-content:space-between;align-items:
 h1{font-size:clamp(42px,10vw,76px);line-height:.95;margin:15px 0;font-weight:900}
 .hero p{color:#d4dedf;line-height:1.6;font-size:14px}
 .primary{background:#e5a34b;color:#172027;border:0;border-radius:8px;padding:16px 25px;font-weight:900;letter-spacing:1px;margin-top:15px}
-.secondary{background:#26353b;color:white;border:1px solid #536269;border-radius:8px;padding:14px 20px}
 .section{padding:24px 22px}
 .section-title{font-size:12px;letter-spacing:2px;color:#e5a34b;font-weight:bold;margin-bottom:16px}
 .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
@@ -32,24 +32,35 @@ h1{font-size:clamp(42px,10vw,76px);line-height:.95;margin:15px 0;font-weight:900
 .card small{color:#9aadb0;line-height:1.5}
 footer{text-align:center;color:#718187;font-size:11px;padding:24px}
 
-#gameScreen{display:none;position:fixed;inset:0;background:#101a20;overflow:hidden}
-#gameCanvas{position:absolute;inset:0;width:100%;height:100%}
+#gameScreen{display:none;position:fixed;inset:0;background:#101a20;overflow:hidden;touch-action:none}
+#gameCanvas{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+#gameCanvas canvas{display:block;width:100%;height:100%}
 .hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
-.hud-box{background:#101a20d9;border:1px solid #ffffff30;border-radius:10px;padding:10px 13px;min-width:85px}
+.hud-box{background:#101a20d9;border:1px solid #ffffff30;border-radius:10px;padding:10px 13px;min-width:85px;backdrop-filter:blur(8px)}
 .hud-box small{display:block;color:#b9c8cc;font-size:9px;letter-spacing:1px}
 .hud-box strong{font-size:20px;color:#e5a34b}
-.vehicle-name{position:absolute;top:95px;left:14px;background:#101a20c9;padding:9px 13px;border-radius:8px;font-size:12px}
-.controls{position:absolute;bottom:20px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:end}
-.steer-controls,.drive-controls{display:flex;gap:10px;align-items:end}
-.control-btn{width:64px;height:64px;border-radius:50%;border:1px solid #ffffff60;background:#15252cdb;color:white;font-size:23px;font-weight:bold}
+.vehicle-name{position:absolute;top:88px;left:14px;background:#101a20c9;padding:9px 13px;border-radius:8px;font-size:12px}
+#exitGame{position:absolute;top:88px;right:14px;border:1px solid #ffffff50;background:#17252ccc;color:white;padding:9px 13px;border-radius:8px}
+.controls{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:14px;right:14px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
+.steer-controls,.drive-controls{display:flex;gap:10px;align-items:end;pointer-events:auto}
+.control-btn{width:clamp(52px,9vw,70px);height:clamp(52px,9vw,70px);border-radius:50%;border:1px solid #ffffff70;background:#15252cdb;color:white;font-size:23px;font-weight:bold;backdrop-filter:blur(8px)}
 .control-btn.active{background:#e5a34b;color:#172027}
-.drive-btn{width:72px;height:72px;border-radius:50%;border:2px solid #e5a34b;background:#172b32e8;color:#fff;font-size:12px;font-weight:bold}
-#exitGame{position:absolute;top:100px;right:14px;border:1px solid #ffffff50;background:#17252ccc;color:white;padding:9px 13px;border-radius:8px}
-#message{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#101a20e8;padding:18px;border-radius:12px;text-align:center;display:none}
+.drive-btn{width:clamp(62px,10vw,78px);height:clamp(62px,10vw,78px);border-radius:50%;border:2px solid #e5a34b;background:#172b32e8;color:#fff;font-size:12px;font-weight:bold}
+.drive-btn.active{background:#e5a34b;color:#172027}
+#message{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#101a20e8;padding:18px;border-radius:12px;text-align:center;display:none;pointer-events:none}
 @media(min-width:700px){
  .cards{grid-template-columns:repeat(4,1fr)}
  .hero{padding:55px}
  .controls{max-width:850px;margin:auto}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .hud{top:7px}
+ .hud-box{padding:6px 10px}
+ .hud-box strong{font-size:16px}
+ .vehicle-name,#exitGame{top:65px}
+ .controls{bottom:8px}
+ .control-btn{width:52px;height:52px}
+ .drive-btn{width:58px;height:58px}
 }
 </style>
 </head>
@@ -74,7 +85,7 @@ footer{text-align:center;color:#718187;font-size:11px;padding:24px}
 <section class="section">
  <div class="section-title">EXPLORE YOUR ADVENTURE</div>
  <div class="cards">
-  <div class="card"><strong>🚙 Your Vehicle</strong><small>Bullet, Thar or Supercar.</small></div>
+  <div class="card"><strong>🏍️ Your Vehicle</strong><small>Bullet, Thar or Supercar.</small></div>
   <div class="card"><strong>🏔️ Open Roads</strong><small>Explore beautiful mountain routes.</small></div>
   <div class="card"><strong>☕ Roadside Stops</strong><small>Chai, food and unexpected encounters.</small></div>
   <div class="card"><strong>🌙 Mystery Routes</strong><small>Discover unusual events after dark.</small></div>
@@ -90,7 +101,7 @@ footer{text-align:center;color:#718187;font-size:11px;padding:24px}
  <div class="hud">
   <div class="hud-box"><small>SPEED</small><strong id="speed">0</strong><small>KM/H</small></div>
   <div class="hud-box"><small>WALLET</small><strong>₹1000</strong></div>
-  <div class="hud-box"><small>DISTANCE</small><strong id="distance">0</strong><small>KM</small></div>
+  <div class="hud-box"><small>DISTANCE</small><strong id="distance">0.0</strong><small>KM</small></div>
  </div>
 
  <div class="vehicle-name" id="vehicleName">YOUR VEHICLE</div>
@@ -98,152 +109,200 @@ footer{text-align:center;color:#718187;font-size:11px;padding:24px}
 
  <div class="controls">
   <div class="steer-controls">
-   <button class="control-btn" id="leftBtn">◀</button>
-   <button class="control-btn" id="rightBtn">▶</button>
+   <button class="control-btn" id="leftBtn" aria-label="Steer left">◀</button>
+   <button class="control-btn" id="rightBtn" aria-label="Steer right">▶</button>
   </div>
   <div class="drive-controls">
    <button class="drive-btn" id="brakeBtn">BRAKE</button>
    <button class="drive-btn" id="acceleratorBtn">GO</button>
   </div>
  </div>
- <div id="message">Journey started!</div>
 </div>
 
 <script type="module">
 import { HighwayWorld } from "./game.js";
 import { createVehicle } from "./vehicle.js";
 
-const menuScreen = document.getElementById("menuScreen");
-const gameScreen = document.getElementById("gameScreen");
-const gameCanvas = document.getElementById("gameCanvas");
+const menuScreen=document.getElementById("menuScreen");
+const gameScreen=document.getElementById("gameScreen");
+const gameCanvas=document.getElementById("gameCanvas");
+const speedDisplay=document.getElementById("speed");
+const distanceDisplay=document.getElementById("distance");
+const vehicleName=document.getElementById("vehicleName");
 
-const speedDisplay = document.getElementById("speed");
-const distanceDisplay = document.getElementById("distance");
-const vehicleName = document.getElementById("vehicleName");
+let world=null;
+let animationId=null;
+let previousTime=0;
 
-let world = null;
-let animationId = null;
-let previousTime = 0;
-
-const controls = {
-  throttle: false,
-  brake: false,
-  steer: 0
+const controls={
+ throttle:false,
+ brake:false,
+ steer:0
 };
 
-const vehicles = [
-  {type:"bullet",name:"ROYAL BULLET"},
-  {type:"thar",name:"THAR SUV"},
-  {type:"supercar",name:"SUPERCAR"}
+const keys={left:false,right:false};
+
+const vehicles=[
+ {type:"bullet",name:"ROYAL BULLET"},
+ {type:"thar",name:"THAR SUV"},
+ {type:"supercar",name:"SUPERCAR"}
 ];
 
-function bindHold(buttonId, action) {
-  const button = document.getElementById(buttonId);
+function updateSteering(){
+ controls.steer=(keys.right?1:0)-(keys.left?1:0);
+}
 
-  button.addEventListener("pointerdown", event => {
-    event.preventDefault();
-    controls[action] = action === "steer"
-      ? (buttonId === "leftBtn" ? -1 : 1)
-      : true;
-    button.classList.add("active");
-    button.setPointerCapture(event.pointerId);
-  });
+function bindHold(id,action){
+ const button=document.getElementById(id);
 
-  const release = () => {
-    controls[action] = action === "steer" ? 0 : false;
-    button.classList.remove("active");
-  };
+ const press=event=>{
+  event.preventDefault();
+  button.classList.add("active");
 
-  button.addEventListener("pointerup", release);
-  button.addEventListener("pointercancel", release);
-  button.addEventListener("lostpointercapture", release);
+  if(action==="left")keys.left=true;
+  else if(action==="right")keys.right=true;
+  else controls[action]=true;
+
+  updateSteering();
+
+  try{button.setPointerCapture(event.pointerId)}catch(e){}
+ };
+
+ const release=()=>{
+  button.classList.remove("active");
+
+  if(action==="left")keys.left=false;
+  else if(action==="right")keys.right=false;
+  else controls[action]=false;
+
+  updateSteering();
+ };
+
+ button.addEventListener("pointerdown",press);
+ button.addEventListener("pointerup",release);
+ button.addEventListener("pointercancel",release);
+ button.addEventListener("lostpointercapture",release);
+ button.addEventListener("contextmenu",e=>e.preventDefault());
 }
 
 bindHold("acceleratorBtn","throttle");
 bindHold("brakeBtn","brake");
-bindHold("leftBtn","steer");
-bindHold("rightBtn","steer");
+bindHold("leftBtn","left");
+bindHold("rightBtn","right");
 
-function startLoop(time) {
-  if (!world) return;
+function startLoop(time){
+ if(!world)return;
 
-  const delta = previousTime
-    ? Math.min((time - previousTime) / 1000, 0.05)
-    : 0;
+ const delta=previousTime
+  ?Math.min((time-previousTime)/1000,.05)
+  :0;
 
-  previousTime = time;
+ previousTime=time;
 
-  world.update(delta, controls);
-  world.render();
+ world.update(delta,controls);
+ world.render();
 
-  speedDisplay.textContent = Math.round(world.speed);
-  distanceDisplay.textContent = (world.distance * 10).toFixed(1);
+ speedDisplay.textContent=Math.round(world.speed);
+ distanceDisplay.textContent=(world.distance*100).toFixed(1);
 
-  animationId = requestAnimationFrame(startLoop);
+ animationId=requestAnimationFrame(startLoop);
 }
 
-function startJourney() {
-  if (world) return;
+function startJourney(){
+ if(world)return;
 
-  menuScreen.style.display = "none";
-  gameScreen.style.display = "block";
+ menuScreen.style.display="none";
+ gameScreen.style.display="block";
 
-  const selected = vehicles[
-    Math.floor(Math.random() * vehicles.length)
-  ];
+ const selected=vehicles[Math.floor(Math.random()*vehicles.length)];
+ vehicleName.textContent=selected.name;
 
-  vehicleName.textContent = selected.name;
+ try{
+  world=new HighwayWorld(gameCanvas);
+  const vehicle=createVehicle(selected.type);
+  world.setVehicle(vehicle);
 
-  try {
-    world = new HighwayWorld(gameCanvas);
+  controls.throttle=false;
+  controls.brake=false;
+  controls.steer=0;
+  keys.left=false;
+  keys.right=false;
 
-    const vehicle = createVehicle(selected.type);
-    world.setVehicle(vehicle);
-
-    previousTime = 0;
-    animationId = requestAnimationFrame(startLoop);
-  } catch (error) {
-    console.error("Game could not start:", error);
-    alert("The game could not load. Please refresh the page and try again.");
-    exitJourney();
-  }
+  previousTime=0;
+  animationId=requestAnimationFrame(startLoop);
+ }catch(error){
+  console.error("Game could not start:",error);
+  alert("Game could not load. Please check your internet connection and refresh.");
+  exitJourney();
+ }
 }
 
-function exitJourney() {
-  if (animationId) cancelAnimationFrame(animationId);
-  animationId = null;
+function exitJourney(){
+ if(animationId)cancelAnimationFrame(animationId);
+ animationId=null;
 
-  if (world) {
-    world.dispose();
-    world = null;
-  }
+ if(world){
+  world.dispose();
+  world=null;
+ }
 
-  gameCanvas.innerHTML = "";
-  gameScreen.style.display = "none";
-  menuScreen.style.display = "flex";
+ gameCanvas.innerHTML="";
+ gameScreen.style.display="none";
+ menuScreen.style.display="flex";
 
-  controls.throttle = false;
-  controls.brake = false;
-  controls.steer = 0;
+ controls.throttle=false;
+ controls.brake=false;
+ keys.left=false;
+ keys.right=false;
+ updateSteering();
+ previousTime=0;
 }
 
-document.getElementById("startButton")
-  .addEventListener("click", startJourney);
+document.getElementById("startButton").addEventListener("click",startJourney);
+document.getElementById("exitGame").addEventListener("click",exitJourney);
 
-document.getElementById("exitGame")
-  .addEventListener("click", exitJourney);
+window.addEventListener("keydown",event=>{
+ const key=event.key.toLowerCase();
 
-window.addEventListener("keydown", event => {
-  if (event.key === "ArrowUp" || event.key === "w") controls.throttle = true;
-  if (event.key === "ArrowDown" || event.key === "s") controls.brake = true;
-  if (event.key === "ArrowLeft" || event.key === "a") controls.steer = -1;
-  if (event.key === "ArrowRight" || event.key === "d") controls.steer = 1;
+ if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(key)){
+  event.preventDefault();
+ }
+
+ if(key==="arrowup"||key==="w")controls.throttle=true;
+ if(key==="arrowdown"||key==="s")controls.brake=true;
+ if(key==="arrowleft"||key==="a")keys.left=true;
+ if(key==="arrowright"||key==="d")keys.right=true;
+
+ updateSteering();
 });
 
-window.addEventListener("keyup", event => {
-  if (event.key === "ArrowUp" || event.key === "w") controls.throttle = false;
-  if (event.key === "ArrowDown" || event.key === "s") controls.brake = false;
-  if (["ArrowLeft","ArrowRight","a","d"].includes(event.key)) controls.steer = 0;
+window.addEventListener("keyup",event=>{
+ const key=event.key.toLowerCase();
+
+ if(key==="arrowup"||key==="w")controls.throttle=false;
+ if(key==="arrowdown"||key==="s")controls.brake=false;
+ if(key==="arrowleft"||key==="a")keys.left=false;
+ if(key==="arrowright"||key==="d")keys.right=false;
+
+ updateSteering();
+});
+
+window.addEventListener("blur",()=>{
+ controls.throttle=false;
+ controls.brake=false;
+ keys.left=false;
+ keys.right=false;
+ updateSteering();
+});
+
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden){
+  controls.throttle=false;
+  controls.brake=false;
+  keys.left=false;
+  keys.right=false;
+  updateSteering();
+ }
 });
 </script>
 </body>
