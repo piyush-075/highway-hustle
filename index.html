@@ -6,10 +6,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#101a20">
 <title>HIGHWAY HUSTLE | Indian Road Trip</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101a20;color:white;font-family:Arial,sans-serif}
-button{font:inherit;cursor:pointer}
+button{font:inherit;cursor:pointer;touch-action:none}
 .screen{min-height:100vh;display:flex;flex-direction:column}
 header{padding:20px 22px;display:flex;justify-content:space-between;align-items:center}
 .logo{font-size:22px;font-weight:900;letter-spacing:2px}
@@ -30,42 +31,220 @@ h1{font-size:clamp(42px,10vw,76px);line-height:.95;margin:15px 0;font-weight:900
 .card strong{display:block;font-size:15px;margin-bottom:8px}
 .card small{color:#9aadb0;line-height:1.5}
 footer{text-align:center;color:#718187;font-size:11px;padding:24px}
-@media(min-width:700px){.cards{grid-template-columns:repeat(4,1fr)}.hero{padding:55px}}
+
+#gameScreen{display:none;position:fixed;inset:0;background:#101a20;overflow:hidden}
+#gameCanvas{position:absolute;inset:0;width:100%;height:100%}
+.hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.hud-box{background:#101a20d9;border:1px solid #ffffff30;border-radius:10px;padding:10px 13px;min-width:85px}
+.hud-box small{display:block;color:#b9c8cc;font-size:9px;letter-spacing:1px}
+.hud-box strong{font-size:20px;color:#e5a34b}
+.vehicle-name{position:absolute;top:95px;left:14px;background:#101a20c9;padding:9px 13px;border-radius:8px;font-size:12px}
+.controls{position:absolute;bottom:20px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:end}
+.steer-controls,.drive-controls{display:flex;gap:10px;align-items:end}
+.control-btn{width:64px;height:64px;border-radius:50%;border:1px solid #ffffff60;background:#15252cdb;color:white;font-size:23px;font-weight:bold}
+.control-btn.active{background:#e5a34b;color:#172027}
+.drive-btn{width:72px;height:72px;border-radius:50%;border:2px solid #e5a34b;background:#172b32e8;color:#fff;font-size:12px;font-weight:bold}
+#exitGame{position:absolute;top:100px;right:14px;border:1px solid #ffffff50;background:#17252ccc;color:white;padding:9px 13px;border-radius:8px}
+#message{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#101a20e8;padding:18px;border-radius:12px;text-align:center;display:none}
+@media(min-width:700px){
+ .cards{grid-template-columns:repeat(4,1fr)}
+ .hero{padding:55px}
+ .controls{max-width:850px;margin:auto}
+}
 </style>
 </head>
+
 <body>
-<div class="screen">
+<div class="screen" id="menuScreen">
 <header>
-<div class="logo">HIGHWAY <span>HUSTLE</span></div>
-<div class="status">INDIAN ROAD TRIP</div>
+ <div class="logo">HIGHWAY <span>HUSTLE</span></div>
+ <div class="status">INDIAN ROAD TRIP</div>
 </header>
 
 <main>
 <section class="hero">
-<div class="hero-content">
-<div class="tag">YOUR JOURNEY BEGINS HERE</div>
-<h1>FIND YOUR<br>OWN ROAD.</h1>
-<p>Mountains, mysterious roads, unexpected friends and unforgettable journeys. Your next adventure is waiting.</p>
-<button class="primary" onclick="startJourney()">START JOURNEY →</button>
-</div>
+ <div class="hero-content">
+  <div class="tag">YOUR JOURNEY BEGINS HERE</div>
+  <h1>FIND YOUR<br>OWN ROAD.</h1>
+  <p>Mountains, mysterious roads, unexpected friends and unforgettable journeys. Your next adventure is waiting.</p>
+  <button class="primary" id="startButton">START JOURNEY →</button>
+ </div>
 </section>
 
 <section class="section">
-<div class="section-title">EXPLORE YOUR ADVENTURE</div>
-<div class="cards">
-<div class="card"><strong>🚙 Your Vehicle</strong><small>Bullet, Thar or Supercar.</small></div>
-<div class="card"><strong>🏔️ Open Roads</strong><small>Explore beautiful mountain routes.</small></div>
-<div class="card"><strong>☕ Roadside Stops</strong><small>Chai, food and unexpected encounters.</small></div>
-<div class="card"><strong>🌙 Mystery Routes</strong><small>Discover unusual events after dark.</small></div>
-</div>
+ <div class="section-title">EXPLORE YOUR ADVENTURE</div>
+ <div class="cards">
+  <div class="card"><strong>🚙 Your Vehicle</strong><small>Bullet, Thar or Supercar.</small></div>
+  <div class="card"><strong>🏔️ Open Roads</strong><small>Explore beautiful mountain routes.</small></div>
+  <div class="card"><strong>☕ Roadside Stops</strong><small>Chai, food and unexpected encounters.</small></div>
+  <div class="card"><strong>🌙 Mystery Routes</strong><small>Discover unusual events after dark.</small></div>
+ </div>
 </section>
 </main>
 <footer>HIGHWAY HUSTLE · EVERY ROAD HAS A STORY</footer>
 </div>
-<script>
-function startJourney(){
- alert("Your HIGHWAY HUSTLE adventure is coming soon!");
+
+<div id="gameScreen">
+ <div id="gameCanvas"></div>
+
+ <div class="hud">
+  <div class="hud-box"><small>SPEED</small><strong id="speed">0</strong><small>KM/H</small></div>
+  <div class="hud-box"><small>WALLET</small><strong>₹1000</strong></div>
+  <div class="hud-box"><small>DISTANCE</small><strong id="distance">0</strong><small>KM</small></div>
+ </div>
+
+ <div class="vehicle-name" id="vehicleName">YOUR VEHICLE</div>
+ <button id="exitGame">← MENU</button>
+
+ <div class="controls">
+  <div class="steer-controls">
+   <button class="control-btn" id="leftBtn">◀</button>
+   <button class="control-btn" id="rightBtn">▶</button>
+  </div>
+  <div class="drive-controls">
+   <button class="drive-btn" id="brakeBtn">BRAKE</button>
+   <button class="drive-btn" id="acceleratorBtn">GO</button>
+  </div>
+ </div>
+ <div id="message">Journey started!</div>
+</div>
+
+<script type="module">
+import { HighwayWorld } from "./game.js";
+import { createVehicle } from "./vehicle.js";
+
+const menuScreen = document.getElementById("menuScreen");
+const gameScreen = document.getElementById("gameScreen");
+const gameCanvas = document.getElementById("gameCanvas");
+
+const speedDisplay = document.getElementById("speed");
+const distanceDisplay = document.getElementById("distance");
+const vehicleName = document.getElementById("vehicleName");
+
+let world = null;
+let animationId = null;
+let previousTime = 0;
+
+const controls = {
+  throttle: false,
+  brake: false,
+  steer: 0
+};
+
+const vehicles = [
+  {type:"bullet",name:"ROYAL BULLET"},
+  {type:"thar",name:"THAR SUV"},
+  {type:"supercar",name:"SUPERCAR"}
+];
+
+function bindHold(buttonId, action) {
+  const button = document.getElementById(buttonId);
+
+  button.addEventListener("pointerdown", event => {
+    event.preventDefault();
+    controls[action] = action === "steer"
+      ? (buttonId === "leftBtn" ? -1 : 1)
+      : true;
+    button.classList.add("active");
+    button.setPointerCapture(event.pointerId);
+  });
+
+  const release = () => {
+    controls[action] = action === "steer" ? 0 : false;
+    button.classList.remove("active");
+  };
+
+  button.addEventListener("pointerup", release);
+  button.addEventListener("pointercancel", release);
+  button.addEventListener("lostpointercapture", release);
 }
+
+bindHold("acceleratorBtn","throttle");
+bindHold("brakeBtn","brake");
+bindHold("leftBtn","steer");
+bindHold("rightBtn","steer");
+
+function startLoop(time) {
+  if (!world) return;
+
+  const delta = previousTime
+    ? Math.min((time - previousTime) / 1000, 0.05)
+    : 0;
+
+  previousTime = time;
+
+  world.update(delta, controls);
+  world.render();
+
+  speedDisplay.textContent = Math.round(world.speed);
+  distanceDisplay.textContent = (world.distance * 10).toFixed(1);
+
+  animationId = requestAnimationFrame(startLoop);
+}
+
+function startJourney() {
+  if (world) return;
+
+  menuScreen.style.display = "none";
+  gameScreen.style.display = "block";
+
+  const selected = vehicles[
+    Math.floor(Math.random() * vehicles.length)
+  ];
+
+  vehicleName.textContent = selected.name;
+
+  try {
+    world = new HighwayWorld(gameCanvas);
+
+    const vehicle = createVehicle(selected.type);
+    world.setVehicle(vehicle);
+
+    previousTime = 0;
+    animationId = requestAnimationFrame(startLoop);
+  } catch (error) {
+    console.error("Game could not start:", error);
+    alert("The game could not load. Please refresh the page and try again.");
+    exitJourney();
+  }
+}
+
+function exitJourney() {
+  if (animationId) cancelAnimationFrame(animationId);
+  animationId = null;
+
+  if (world) {
+    world.dispose();
+    world = null;
+  }
+
+  gameCanvas.innerHTML = "";
+  gameScreen.style.display = "none";
+  menuScreen.style.display = "flex";
+
+  controls.throttle = false;
+  controls.brake = false;
+  controls.steer = 0;
+}
+
+document.getElementById("startButton")
+  .addEventListener("click", startJourney);
+
+document.getElementById("exitGame")
+  .addEventListener("click", exitJourney);
+
+window.addEventListener("keydown", event => {
+  if (event.key === "ArrowUp" || event.key === "w") controls.throttle = true;
+  if (event.key === "ArrowDown" || event.key === "s") controls.brake = true;
+  if (event.key === "ArrowLeft" || event.key === "a") controls.steer = -1;
+  if (event.key === "ArrowRight" || event.key === "d") controls.steer = 1;
+});
+
+window.addEventListener("keyup", event => {
+  if (event.key === "ArrowUp" || event.key === "w") controls.throttle = false;
+  if (event.key === "ArrowDown" || event.key === "s") controls.brake = false;
+  if (["ArrowLeft","ArrowRight","a","d"].includes(event.key)) controls.steer = 0;
+});
 </script>
 </body>
 </html>
